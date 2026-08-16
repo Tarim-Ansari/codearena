@@ -1,13 +1,30 @@
-function EditorPanel() {
-    return (
-      <section>
+import Editor from '@monaco-editor/react';
+
+function EditorPanel({ code, onCodeChange, onReset }) {
+  return (
+    <section>
+      <div>
         <h2>Code Editor</h2>
-  
-        <div>
-          Monaco editor will be placed here.
-        </div>
-      </section>
-    );
-  }
-  
-  export default EditorPanel;
+
+        <button type="button" onClick={onReset}>
+          Reset
+        </button>
+      </div>
+
+      <Editor
+        height="500px"
+        defaultLanguage="javascript"
+        value={code}
+        onChange={(value) => onCodeChange(value ?? '')}
+        theme="vs-dark"
+        options={{
+          minimap: { enabled: false },
+          fontSize: 14,
+          automaticLayout: true,
+        }}
+      />
+    </section>
+  );
+}
+
+export default EditorPanel;
