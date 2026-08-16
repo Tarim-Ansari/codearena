@@ -13,14 +13,22 @@ const STARTER_CODE = `function twoSum(nums, target) {
 function CodingArena() {
   const [code, setCode] = useState(STARTER_CODE);
   const [result, setResult] = useState(null);
+  const [isRunning, setIsRunning] = useState(false);
 
   const handleRun = async () => {
-    const executionResult = await runCode({
-      code,
-      language: 'javascript',
-    });
+    setIsRunning(true);
+    setResult(null);
 
-    setResult(executionResult);
+    try {
+      const executionResult = await runCode({
+        code,
+        language: 'javascript',
+      });
+
+      setResult(executionResult);
+    } finally {
+      setIsRunning(false);
+    }
   };
 
   return (
@@ -33,6 +41,7 @@ function CodingArena() {
         onCodeChange={setCode}
         onReset={() => setCode(STARTER_CODE)}
         onRun={handleRun}
+        isRunning={isRunning}
       />
 
       <ResultPanel result={result} />

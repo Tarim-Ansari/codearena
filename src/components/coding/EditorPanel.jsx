@@ -1,6 +1,12 @@
 import Editor from '@monaco-editor/react';
 
-function EditorPanel({ code, onCodeChange, onReset, onRun }) {
+function EditorPanel({
+  code,
+  onCodeChange,
+  onReset,
+  onRun,
+  isRunning,
+}) {
   return (
     <section>
       <div>
@@ -10,8 +16,12 @@ function EditorPanel({ code, onCodeChange, onReset, onRun }) {
           Reset
         </button>
 
-        <button type="button" onClick={onRun}>
-          Run Code
+        <button
+          type="button"
+          onClick={onRun}
+          disabled={isRunning}
+        >
+          {isRunning ? 'Running...' : 'Run Code'}
         </button>
       </div>
 
