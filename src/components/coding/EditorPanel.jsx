@@ -1,6 +1,6 @@
 import Editor from '@monaco-editor/react';
 
-function EditorPanel({ code, onCodeChange, onReset }) {
+function EditorPanel({ code, onCodeChange, onReset, onRun }) {
   return (
     <section>
       <div>
@@ -8,6 +8,10 @@ function EditorPanel({ code, onCodeChange, onReset }) {
 
         <button type="button" onClick={onReset}>
           Reset
+        </button>
+
+        <button type="button" onClick={onRun}>
+          Run Code
         </button>
       </div>
 
