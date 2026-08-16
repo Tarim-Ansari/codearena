@@ -1,6 +1,9 @@
-function App() {
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import CodingArena from './pages/CodingArena/CodingArena';
+
+function Home() {
   return (
-    <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center">
+    <main className="min-h-screen bg-slate-950 text-white flex items-center justify-center">
       <div className="text-center">
         <h1 className="text-5xl font-bold tracking-tight">
           CodeArena
@@ -14,7 +17,18 @@ function App() {
           System Online
         </div>
       </div>
-    </div>
+    </main>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/coding" element={<CodingArena />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 
