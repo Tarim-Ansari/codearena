@@ -19,6 +19,11 @@ pnpm-debug.log*
 *.db
 *.db-shm
 *.db-wal
+*.sqlite
+*.sqlite3
+server/data/
+server/test-data/
+server/node_modules/
 
 # Editor / OS files
 .vscode/*

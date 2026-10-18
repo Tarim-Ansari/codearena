@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import Editor from '@monaco-editor/react';
 import {
-  Play,
-  Send,
   RotateCcw,
   Copy,
   Check,
@@ -11,7 +9,7 @@ import {
   ZoomIn,
   ZoomOut,
   Keyboard,
-} from 'lucide-react';
+} from 'lucide-react'
 
 const SUPPORTED_LANGUAGES = [
   { id: 'javascript', label: 'JavaScript (Node.js)' },
@@ -199,28 +197,39 @@ function EditorPanel({
           </button>
         </div>
 
-        {/* Execution Actions: Run and Submit */}
-        <div className="flex items-center gap-2">
+        {/* Execution Actions: RUN, SUBMIT, RESET (Arcade chunky buttons) */}
+        <div className="flex items-center gap-3">
           {/* Run Code Button */}
           <button
             type="button"
             onClick={onRun}
             disabled={isBusy || isCodeEmpty}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 hover:border-slate-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+            className="btn-arcade btn-arcade-green text-xs"
+            title="Run Code on Sample Test Cases"
           >
-            <Play className={`w-3.5 h-3.5 text-cyan-400 ${isRunning ? 'animate-spin' : ''}`} />
-            <span>{isRunning ? 'Running...' : 'Run Code'}</span>
+            {isRunning ? 'RUNNING...' : 'RUN'}
           </button>
 
-          {/* Submit Solution Button (Arcade Accent) */}
+          {/* Submit Solution Button */}
           <button
             type="button"
             onClick={onSubmit}
             disabled={isBusy || isCodeEmpty}
-            className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-md shadow-emerald-950/40 transition-all disabled:opacity-50 disabled:cursor-not-allowed border border-emerald-500/30"
+            className="btn-arcade btn-arcade-blue text-xs"
+            title="Submit Solution for Judging"
           >
-            <Send className={`w-3.5 h-3.5 ${isSubmitting ? 'animate-spin' : ''}`} />
-            <span>{isSubmitting ? 'Submitting...' : 'Submit Solution'}</span>
+            {isSubmitting ? 'SUBMITTING...' : 'SUBMIT'}
+          </button>
+
+          {/* Reset Code Button */}
+          <button
+            type="button"
+            onClick={onReset}
+            disabled={isBusy}
+            className="btn-arcade btn-arcade-brown text-xs"
+            title="Reset to Starter Template"
+          >
+            RESET
           </button>
         </div>
       </div>

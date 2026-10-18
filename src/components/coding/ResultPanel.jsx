@@ -10,6 +10,7 @@ import {
   Layers,
   Award,
 } from 'lucide-react';
+import { PixelTreasureChest } from '../common/PixelGraphics';
 
 function ResultPanel({
   runResult,
@@ -69,6 +70,13 @@ function ResultPanel({
       icon: <AlertTriangle className="w-5 h-5 text-rose-400" />,
       title: 'Validation Error',
       desc: 'Input validation failed. Please check your submission.',
+    },
+    EXECUTION_ERROR: {
+      bg: 'bg-rose-950/40 border-rose-500/40',
+      badge: 'bg-rose-500/20 text-rose-400 border-rose-500/40',
+      icon: <AlertTriangle className="w-5 h-5 text-rose-400" />,
+      title: 'Execution Service Error',
+      desc: 'An error occurred with the code execution service.',
     },
   };
 
@@ -450,6 +458,22 @@ function ResultPanel({
                       </div>
                     </div>
                   </div>
+
+                  {/* Retro Treasure Chest & Glory Banner */}
+                  {isAccepted && (
+                    <div className="flex flex-col items-center justify-center p-4 bg-[#111a15] border-2 border-emerald-500/40 rounded-xl space-y-2.5 my-2">
+                      <div className="text-center font-bold text-xs uppercase text-emerald-400 font-mono tracking-wider">
+                        All testcases passed!
+                      </div>
+                      <div className="flex items-center gap-2 text-amber-300 font-bold font-mono text-xs px-4 py-1.5 bg-black/50 border border-amber-500/50 rounded-full">
+                        <span>You earned</span>
+                        <span className="text-amber-400">💰 {submissionResult.xpAwarded || submissionResult.details?.xpEarned || 100} XP</span>
+                      </div>
+                      <div className="pt-1">
+                        <PixelTreasureChest size={76} isOpen={true} />
+                      </div>
+                    </div>
+                  )}
 
                   {/* First failure details if wrong answer */}
                   {submissionResult.details?.firstFailure && (

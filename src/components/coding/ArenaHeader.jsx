@@ -75,6 +75,7 @@ function ArenaHeader({
   questions = [],
   onSelectQuestion,
   studentId = 'STU-2026-042',
+  student = null,
 }) {
   const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -157,6 +158,31 @@ function ArenaHeader({
         )}
       </div>
 
+      {/* Center Section: Arcade Hearts & Level XP */}
+      <div className="hidden md:flex items-center gap-4">
+        <div className="flex items-center gap-1">
+          {[...Array(5)].map((_, i) => (
+            <span key={i} className="text-sm select-none">❤️</span>
+          ))}
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] font-bold text-amber-300 font-mono">
+            Lvl. {student?.level || 12}
+          </span>
+          <div className="flex flex-col">
+            <span className="text-[9px] text-emerald-400 font-mono">
+              XP: {student?.totalXp || 2450}/3000
+            </span>
+            <div className="w-24 arcade-progress-bar h-2">
+              <div
+                className="arcade-progress-fill"
+                style={{ width: `${Math.min(100, Math.round(((student?.totalXp || 2450) / 3000) * 100))}%` }}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Right Section: Badges & Timer & Student ID */}
       <div className="flex items-center gap-2.5 sm:gap-3">
         {/* Difficulty Pill */}
@@ -184,9 +210,12 @@ function ArenaHeader({
         <ArenaTimer key={question?.id || 'timer'} defaultSeconds={DEFAULT_TIME_SECONDS} />
 
         {/* Student Session Identifier */}
-        <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-950/40 text-indigo-300 border border-indigo-700/40 text-xs font-medium">
+        <div
+          className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-950/40 text-indigo-300 border border-indigo-700/40 text-xs font-medium"
+          title={student ? `${student.name} (${student.rollNumber})` : `Kiosk Student ID: ${studentId}`}
+        >
           <User className="w-3 h-3 text-indigo-400" />
-          <span>{studentId}</span>
+          <span>{student?.name || studentId}</span>
           <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 ml-0.5 animate-ping" />
         </div>
       </div>

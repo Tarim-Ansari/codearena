@@ -9,6 +9,8 @@ import ResultPanel from '../../components/coding/ResultPanel';
 import {
   getQuestions,
   getQuestion,
+  getStudent,
+  getStudentStats,
   runCode,
   submitCode,
   getSubmissionsHistory,
@@ -20,6 +22,12 @@ function CodingArena() {
 
   // Student Identity Context (as defined in contracts)
   const currentStudentId = 'STU-2026-042';
+  const [student, setStudent] = useState(null);
+
+  // Loading & Error States
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
+  const [retryCount, setRetryCount] = useState(0);
 
   // Questions catalog
   const [questions, setQuestions] = useState([]);
@@ -51,18 +59,43 @@ function CodingArena() {
     setTimeout(() => setNotification(null), 4000);
   }, []);
 
-  // 1. Initial Load: Fetch questions
+  // 1. Initial Load: Fetch questions and student from API
   useEffect(() => {
+    let isMounted = true;
     async function loadCatalog() {
-      const allQuestions = await getQuestions();
-      setQuestions(allQuestions);
+      setIsLoading(true);
+      setLoadError(null);
+      try {
+        const [allQuestions, studentData] = await Promise.all([
+          getQuestions(),
+          getStudentStats(currentStudentId).catch(() => getStudent(currentStudentId)).catch(() => null),
+        ]);
 
-      const targetId = routeQuestionId || allQuestions[0]?.id;
-      const question = await getQuestion(targetId);
-      setCurrentQuestion(question);
+        if (!isMounted) return;
+        setQuestions(allQuestions);
+        if (studentData) setStudent(studentData);
+
+        const targetId = routeQuestionId || allQuestions[0]?.id;
+        if (!targetId) {
+          throw new Error('No questions found in catalog.');
+        }
+
+        const question = await getQuestion(targetId);
+        if (!isMounted) return;
+        setCurrentQuestion(question);
+      } catch (err) {
+        if (!isMounted) return;
+        console.error('Failed to load Coding Arena data:', err);
+        setLoadError(err.message || 'Unable to connect to CodeArena backend');
+      } finally {
+        if (isMounted) setIsLoading(false);
+      }
     }
     loadCatalog();
-  }, [routeQuestionId]);
+    return () => {
+      isMounted = false;
+    };
+  }, [routeQuestionId, currentStudentId, retryCount]);
 
   // 2. Load submission history whenever question changes
   useEffect(() => {
@@ -183,10 +216,14 @@ function CodingArena() {
       const updatedHistory = await getSubmissionsHistory(currentQuestion.id, currentStudentId);
       setSubmissions(updatedHistory);
 
-      if (submission.status === 'ACCEPTED') {
-        showToast(`🎉 Accepted! +${submission.details?.xpEarned || currentQuestion.xp} XP earned!`, 'success');
+      if (submission.status === 'ACCEPTED' || submission.verdict === 'ACCEPTED') {
+        const xpEarned = submission.xpAwarded ?? 100;
+        showToast(`🎉 Solution Accepted! +${xpEarned} XP Earned.`, 'success');
+        getStudentStats(currentStudentId).then((updated) => {
+          if (updated) setStudent(updated);
+        });
       } else {
-        showToast(`Verdict: ${submission.status.replace(/_/g, ' ')}`, 'warning');
+        showToast(`Verdict: ${(submission.status || submission.verdict || 'Evaluation Complete').replace(/_/g, ' ')}`, 'warning');
       }
     } catch (err) {
       showToast(err.message || 'Submission failed', 'error');
@@ -212,6 +249,57 @@ function CodingArena() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleRun, handleSubmit]);
 
+  // Loading Screen
+  if (isLoading) {
+    return (
+      <div className="flex flex-col items-center justify-center h-screen w-screen bg-slate-950 text-slate-100">
+        <div className="flex flex-col items-center gap-4 p-8 rounded-2xl bg-slate-900 border border-slate-800 text-center shadow-2xl">
+          <div className="w-10 h-10 border-4 border-cyan-500/20 border-t-cyan-400 rounded-full animate-spin" />
+          <div className="space-y-1">
+            <h2 className="text-sm font-bold tracking-wider text-slate-200 uppercase">Loading Coding Arena</h2>
+            <p className="text-xs text-slate-400">Fetching problem catalog from CodeArena API...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Recoverable Error Screen
+  if (loadError) {
+    return (
+      <div className="flex flex-col items-center justify-center h-screen w-screen bg-slate-950 text-slate-100 p-6">
+        <div className="max-w-md w-full p-6 rounded-2xl bg-slate-900 border border-rose-500/40 text-center space-y-4 shadow-2xl">
+          <div className="w-12 h-12 rounded-full bg-rose-500/10 text-rose-400 mx-auto flex items-center justify-center font-bold text-xl border border-rose-500/30">
+            !
+          </div>
+          <div className="space-y-1">
+            <h2 className="text-lg font-bold text-rose-300">Backend Connection Error</h2>
+            <p className="text-xs text-slate-400">Could not retrieve questions from the Express server.</p>
+          </div>
+          <div className="p-3 rounded-lg bg-slate-950 border border-slate-800 text-left font-mono text-xs text-rose-300 overflow-auto max-h-32">
+            {loadError}
+          </div>
+          <div className="flex items-center justify-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={() => setRetryCount((c) => c + 1)}
+              className="px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition-colors"
+            >
+              Retry Connection
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/')}
+              className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition-colors"
+            >
+              Return Home
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col h-screen w-screen overflow-hidden bg-slate-950 text-slate-100 font-sans">
       {/* Top Header Bar */}
@@ -220,6 +308,7 @@ function CodingArena() {
         questions={questions}
         onSelectQuestion={handleSelectQuestion}
         studentId={currentStudentId}
+        student={student}
       />
 
       {/* Floating Toast Notification */}

@@ -4,7 +4,11 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "start": "node start-all.js",
+    "setup": "npm install && npm --prefix server install && npm --prefix server run seed",
     "dev": "vite",
+    "start:backend": "npm --prefix server start",
+    "start:frontend": "vite",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"

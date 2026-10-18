@@ -1,0 +1,281 @@
+/* CodeArena 8-Bit Pixel-Art Arcade Stylesheet */
+
+:root {
+  --bg-deep: #0d1411;
+  --bg-panel: #16221c;
+  --bg-card: #1b2a23;
+  --bg-card-hover: #22352c;
+  --border-muted: #2a3d33;
+  --border-light: #3e5648;
+  --border-gold: #c69229;
+  --border-gold-bright: #fbbf24;
+  --gold-glow: rgba(251, 191, 36, 0.25);
+  --emerald: #10b981;
+  --emerald-light: #34d399;
+  --ruby: #ef4444;
+  --wood-top: #8b5a2b;
+  --wood-mid: #68411c;
+  --wood-bottom: #47290f;
+  --font-pixel: 'Press Start 2P', monospace;
+  --font-arcade: 'VT323', monospace;
+  --font-ui: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Background Dungeon Environment */
+.arcade-bg {
+  background-color: var(--bg-deep);
+  background-image: 
+    radial-gradient(ellipse at 50% 20%, rgba(20, 45, 33, 0.4) 0%, rgba(13, 20, 17, 0.95) 80%),
+    repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 0, 0, 0.2) 2px, rgba(0, 0, 0, 0.2) 4px);
+  color: #e5e7eb;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Pixel Typography */
+.pixel-title {
+  font-family: var(--font-pixel);
+  letter-spacing: 1px;
+}
+
+.arcade-text {
+  font-family: var(--font-arcade);
+  letter-spacing: 0.5px;
+}
+
+/* Chunky 8-Bit Panel Box */
+.pixel-panel {
+  background: var(--bg-panel);
+  border: 3px solid var(--border-light);
+  box-shadow: 
+    0 4px 0 #070c09,
+    inset 0 0 0 2px #0f1813,
+    inset 0 2px 0 rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+}
+
+.pixel-panel-gold {
+  background: var(--bg-panel);
+  border: 3px solid var(--border-gold);
+  box-shadow: 
+    0 4px 0 #070c09,
+    0 0 12px var(--gold-glow),
+    inset 0 0 0 2px #0f1813;
+  border-radius: 4px;
+}
+
+/* Top Status Bar */
+.arcade-status-bar {
+  background: #111a15;
+  border-bottom: 3px solid var(--border-light);
+  box-shadow: 0 4px 0 #080d0a;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  user-select: none;
+}
+
+/* Chunky Retro Buttons */
+.btn-arcade {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  text-transform: uppercase;
+  font-weight: 700;
+  padding: 10px 18px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.08s ease;
+  user-select: none;
+  text-decoration: none;
+  line-height: 1.2;
+}
+
+.btn-arcade-green {
+  background: #15803d;
+  color: #f0fdf4;
+  border: 2px solid #4ade80;
+  box-shadow: 0 4px 0 #14532d, 0 5px 0 #000;
+}
+.btn-arcade-green:hover {
+  background: #16a34a;
+}
+.btn-arcade-green:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #14532d;
+}
+
+.btn-arcade-blue {
+  background: #1d4ed8;
+  color: #eff6ff;
+  border: 2px solid #60a5fa;
+  box-shadow: 0 4px 0 #1e3a8a, 0 5px 0 #000;
+}
+.btn-arcade-blue:hover {
+  background: #2563eb;
+}
+.btn-arcade-blue:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #1e3a8a;
+}
+
+.btn-arcade-brown {
+  background: #78350f;
+  color: #fef3c7;
+  border: 2px solid #b45309;
+  box-shadow: 0 4px 0 #451a03, 0 5px 0 #000;
+}
+.btn-arcade-brown:hover {
+  background: #92400e;
+}
+.btn-arcade-brown:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #451a03;
+}
+
+.btn-arcade-gold {
+  background: #b45309;
+  background-image: linear-gradient(to bottom, #d97706, #b45309);
+  color: #fffbeb;
+  border: 2px solid #fde047;
+  box-shadow: 0 4px 0 #78350f, 0 0 12px rgba(253, 224, 71, 0.4);
+}
+.btn-arcade-gold:hover {
+  background-image: linear-gradient(to bottom, #f59e0b, #d97706);
+}
+.btn-arcade-gold:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #78350f;
+}
+
+/* Torch Flame Animation */
+@keyframes flicker {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 0.95;
+    filter: drop-shadow(0 0 6px rgba(249, 115, 22, 0.8));
+  }
+  25% {
+    transform: scale(1.08, 0.95) rotate(-2deg);
+    opacity: 1;
+    filter: drop-shadow(0 0 10px rgba(234, 88, 12, 1));
+  }
+  50% {
+    transform: scale(0.96, 1.05) rotate(2deg);
+    opacity: 0.9;
+    filter: drop-shadow(0 0 7px rgba(249, 115, 22, 0.8));
+  }
+  75% {
+    transform: scale(1.04, 1.02) rotate(-1deg);
+    opacity: 1;
+    filter: drop-shadow(0 0 9px rgba(251, 146, 60, 0.9));
+  }
+}
+
+.torch-flame {
+  animation: flicker 0.6s infinite ease-in-out alternate;
+  transform-origin: bottom center;
+}
+
+/* Wooden Sign Header */
+.wooden-sign {
+  background: linear-gradient(180deg, #78350f 0%, #582408 50%, #3e1905 100%);
+  border: 4px solid #a16207;
+  box-shadow: 
+    0 6px 0 #1c0a02,
+    0 8px 16px rgba(0, 0, 0, 0.6),
+    inset 0 2px 0 rgba(255, 255, 255, 0.15),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.5);
+  position: relative;
+  border-radius: 6px;
+}
+
+.wooden-sign::before,
+.wooden-sign::after {
+  content: '●';
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #ca8a04;
+  font-size: 10px;
+  text-shadow: 0 1px 0 #000;
+}
+.wooden-sign::before { left: 8px; }
+.wooden-sign::after { right: 8px; }
+
+/* XP Progress Bar */
+.arcade-progress-bar {
+  background: #0f1813;
+  border: 2px solid #2a3d33;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8);
+  height: 10px;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.arcade-progress-fill {
+  background: linear-gradient(90deg, #059669, #10b981);
+  box-shadow: 0 0 6px rgba(16, 185, 129, 0.6);
+  height: 100%;
+  transition: width 0.4s ease;
+}
+
+/* Left Navigation Sidebar Item */
+.arcade-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #16221c;
+  border: 2px solid #2d4036;
+  border-radius: 4px;
+  padding: 10px 8px;
+  color: #9ca3af;
+  text-decoration: none;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  letter-spacing: 0.5px;
+  box-shadow: 0 3px 0 #0a0f0d;
+  transition: all 0.1s ease;
+  min-width: 68px;
+}
+
+.arcade-nav-item:hover {
+  background: #203128;
+  border-color: #4a6858;
+  color: #f3f4f6;
+  transform: translateY(-1px);
+}
+
+.arcade-nav-item.active {
+  background: #1f3427;
+  border-color: var(--border-gold);
+  color: #fef08a;
+  box-shadow: 0 3px 0 #0a0f0d, 0 0 8px rgba(251, 191, 36, 0.3);
+}
+
+/* Leaderboard Highlight Row */
+.leaderboard-row-highlight {
+  background: rgba(34, 53, 44, 0.95);
+  border: 2px solid var(--border-gold);
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.25);
+}
+
+/* Pulse Treasure Chest Graphic */
+@keyframes chestGlow {
+  0%, 100% {
+    filter: drop-shadow(0 0 4px rgba(234, 179, 8, 0.4));
+  }
+  50% {
+    filter: drop-shadow(0 0 12px rgba(234, 179, 8, 0.9)) drop-shadow(0 0 20px rgba(59, 130, 246, 0.5));
+  }
+}
+
+.treasure-chest-glow {
+  animation: chestGlow 2s infinite ease-in-out;
+}
+
