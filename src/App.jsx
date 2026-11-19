@@ -1,9 +1,12 @@
 import { Component } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import KioskHome from './pages/KioskHome/KioskHome';
-import StudentDashboard from './pages/Dashboard/StudentDashboard';
+import { StudentProvider } from './context/StudentContext';
+import LearningMap from './pages/Home/LearningMap';
+import ProblemCatalogue from './pages/Arena/ProblemCatalogue';
 import CodingArena from './pages/CodingArena/CodingArena';
 import Leaderboard from './pages/Leaderboard/Leaderboard';
+import StudentProfile from './pages/Profile/StudentProfile';
+import Rewards from './pages/Rewards/Rewards';
 import AdminDashboard from './pages/Admin/AdminDashboard';
 
 class ErrorBoundary extends Component {
@@ -23,10 +26,10 @@ class ErrorBoundary extends Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center p-6">
-          <div className="max-w-lg p-6 rounded-xl bg-slate-900 border border-rose-500/40 text-center space-y-4">
-            <h2 className="text-xl font-bold text-rose-400">Application Error</h2>
-            <p className="text-xs font-mono text-slate-300 bg-slate-950 p-3 rounded text-left overflow-auto max-h-40">
+        <div style={{ minHeight: '100vh', background: '#0a0d12', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+          <div style={{ maxWidth: 500, padding: 24, borderRadius: 8, background: '#141820', border: '2px solid #ef4444', textAlign: 'center' }}>
+            <h2 style={{ fontSize: 18, color: '#f87171', marginBottom: 12 }}>Application Error</h2>
+            <p style={{ fontSize: 12, fontFamily: 'monospace', color: '#cbd5e1', background: '#090c10', padding: 12, borderRadius: 4, textAlign: 'left', overflow: 'auto', maxHeight: 160 }}>
               {this.state.error?.message || String(this.state.error)}
             </p>
             <button
@@ -35,7 +38,7 @@ class ErrorBoundary extends Component {
                 this.setState({ hasError: false });
                 window.location.href = '/';
               }}
-              className="px-4 py-2 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold rounded-lg text-xs"
+              style={{ marginTop: 16, padding: '8px 16px', background: '#22c55e', color: '#090c10', fontWeight: 'bold', border: 'none', borderRadius: 4, cursor: 'pointer' }}
             >
               Reload CodeArena
             </button>
@@ -50,29 +53,37 @@ class ErrorBoundary extends Component {
 function App() {
   return (
     <ErrorBoundary>
-      <BrowserRouter>
-        <Routes>
-          {/* 1. Kiosk / Home */}
-          <Route path="/" element={<KioskHome />} />
+      <StudentProvider>
+        <BrowserRouter>
+          <Routes>
+            {/* 1. Home / Learning Map (Screen A) */}
+            <Route path="/" element={<LearningMap />} />
 
-          {/* 2. Student Dashboard */}
-          <Route path="/dashboard" element={<StudentDashboard />} />
-          <Route path="/profile" element={<Navigate to="/dashboard" replace />} />
+            {/* 2. Arena / Problem Catalogue (Screen B) */}
+            <Route path="/arena" element={<ProblemCatalogue />} />
 
-          {/* 3. Coding Arena */}
-          <Route path="/coding" element={<CodingArena />} />
-          <Route path="/coding/:questionId" element={<CodingArena />} />
+            {/* 3. Coding Environment (Screen C) */}
+            <Route path="/coding" element={<CodingArena />} />
+            <Route path="/coding/:questionId" element={<CodingArena />} />
 
-          {/* 4. Leaderboard */}
-          <Route path="/leaderboard" element={<Leaderboard />} />
+            {/* 4. Leaderboard (Screen D) */}
+            <Route path="/leaderboard" element={<Leaderboard />} />
 
-          {/* 5. Admin Dashboard */}
-          <Route path="/admin" element={<AdminDashboard />} />
+            {/* 5. Student Profile (Screen E) */}
+            <Route path="/profile" element={<StudentProfile />} />
+            <Route path="/dashboard" element={<Navigate to="/profile" replace />} />
 
-          {/* Fallback */}
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </BrowserRouter>
+            {/* 6. Admin Dashboard (Screen F) */}
+            <Route path="/admin" element={<AdminDashboard />} />
+
+            {/* 7. Rewards Page (Screen G) */}
+            <Route path="/rewards" element={<Rewards />} />
+
+            {/* Fallback */}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </BrowserRouter>
+      </StudentProvider>
     </ErrorBoundary>
   );
 }

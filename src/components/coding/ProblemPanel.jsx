@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import {
-  BookOpen,
+  Scroll,
   History,
   CheckCircle2,
   XCircle,
   AlertTriangle,
   Clock,
   Code2,
+  Star,
 } from 'lucide-react';
 
 function ProblemPanel({ question, submissions = [], onReloadCode }) {
@@ -14,7 +15,7 @@ function ProblemPanel({ question, submissions = [], onReloadCode }) {
 
   if (!question) {
     return (
-      <div className="p-6 text-slate-400 text-sm">
+      <div className="rpg-panel-gold" style={{ height: '100%', padding: 20, color: '#94a3b8' }}>
         Select a problem to view details.
       </div>
     );
@@ -29,106 +30,163 @@ function ProblemPanel({ question, submissions = [], onReloadCode }) {
     VALIDATION_ERROR: <AlertTriangle className="w-4 h-4 text-rose-400" />,
   };
 
-  const statusBadges = {
-    ACCEPTED: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
-    WRONG_ANSWER: 'bg-rose-500/10 text-rose-400 border-rose-500/30',
-    COMPILATION_ERROR: 'bg-amber-500/10 text-amber-400 border-amber-500/30',
-    RUNTIME_ERROR: 'bg-rose-500/10 text-rose-400 border-rose-500/30',
-    TIME_LIMIT: 'bg-amber-500/10 text-amber-400 border-amber-500/30',
-    VALIDATION_ERROR: 'bg-rose-500/10 text-rose-400 border-rose-500/30',
-  };
-
   return (
-    <div className="flex flex-col h-full bg-slate-900 border-r border-slate-800 text-slate-200">
-      {/* Tabs Header */}
-      <div className="flex items-center gap-1 border-b border-slate-800 px-3 pt-2 bg-slate-950/40">
-        <button
-          type="button"
-          onClick={() => setActiveTab('description')}
-          className={`flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-t-lg transition-colors border-b-2 ${
-            activeTab === 'description'
-              ? 'bg-slate-900 text-cyan-400 border-cyan-400'
-              : 'text-slate-400 border-transparent hover:text-slate-200 hover:bg-slate-900/50'
-          }`}
-        >
-          <BookOpen className="w-3.5 h-3.5" />
-          <span>Description</span>
-        </button>
+    <div
+      className="rpg-panel-gold"
+      style={{
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        overflow: 'hidden',
+        background: '#12161f',
+      }}
+    >
+      {/* Header with Title, Difficulty, and XP */}
+      <div
+        style={{
+          padding: '12px 16px',
+          borderBottom: '2px solid #2d3748',
+          background: '#0d1117',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 10,
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div
+            style={{
+              padding: 5,
+              background: '#78350f',
+              border: '1px solid #f59e0b',
+              borderRadius: 4,
+              color: '#fef08a',
+            }}
+          >
+            <Scroll className="w-4 h-4" />
+          </div>
+          <h2
+            style={{
+              fontFamily: 'var(--font-mono)',
+              fontSize: 16,
+              fontWeight: 'bold',
+              color: '#f8fafc',
+              margin: 0,
+            }}
+          >
+            {question.title}
+          </h2>
+          <span
+            className={
+              question.difficulty === 'EASY'
+                ? 'badge-diff-easy'
+                : question.difficulty === 'MEDIUM'
+                ? 'badge-diff-medium'
+                : 'badge-diff-hard'
+            }
+          >
+            {question.difficulty === 'EASY' ? 'Easy' : question.difficulty === 'MEDIUM' ? 'Medium' : 'Hard'}
+          </span>
+          <span
+            style={{
+              fontFamily: 'var(--font-pixel)',
+              fontSize: 8,
+              color: '#fbbf24',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 3,
+            }}
+          >
+            <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+            +{question.xp} XP
+          </span>
+        </div>
 
+        {/* Submissions Switch Button */}
         <button
           type="button"
-          onClick={() => setActiveTab('submissions')}
-          className={`flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-t-lg transition-colors border-b-2 ${
-            activeTab === 'submissions'
-              ? 'bg-slate-900 text-cyan-400 border-cyan-400'
-              : 'text-slate-400 border-transparent hover:text-slate-200 hover:bg-slate-900/50'
-          }`}
+          onClick={() => setActiveTab(activeTab === 'description' ? 'submissions' : 'description')}
+          style={{
+            background: 'transparent',
+            border: 'none',
+            color: activeTab === 'submissions' ? '#fbbf24' : '#94a3b8',
+            fontFamily: 'var(--font-mono)',
+            fontSize: 11,
+            cursor: 'pointer',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 4,
+          }}
         >
           <History className="w-3.5 h-3.5" />
-          <span>Submissions</span>
-          {submissions.length > 0 && (
-            <span className="px-1.5 py-0.2 rounded-full bg-slate-800 text-slate-300 text-[10px] font-mono">
-              {submissions.length}
-            </span>
-          )}
+          <span>{activeTab === 'description' ? 'History' : 'Problem'}</span>
         </button>
       </div>
 
-      {/* Tab Contents */}
-      <div className="flex-1 overflow-y-auto p-5 space-y-6 text-sm leading-relaxed custom-scrollbar">
-        {activeTab === 'description' && (
-          <>
-            {/* Title Section */}
-            <div>
-              <h1 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
-                <span>{question.title}</span>
-              </h1>
-              <div className="flex items-center gap-2 mt-2">
-                <span className="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">
-                  {question.topic}
-                </span>
-                <span className="text-xs text-slate-500">•</span>
-                <span className="text-xs text-amber-400 font-semibold font-mono">
-                  ★ {question.xp} XP
-                </span>
-              </div>
-            </div>
-
-            {/* Description */}
-            <div className="text-slate-300 space-y-3 whitespace-pre-line text-sm">
+      {/* Panel Scrollable Content */}
+      <div
+        className="custom-scrollbar"
+        style={{
+          flex: 1,
+          overflowY: 'auto',
+          padding: '16px',
+          fontSize: 13,
+          lineHeight: 1.6,
+          color: '#cbd5e1',
+        }}
+      >
+        {activeTab === 'description' ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            {/* Description Text */}
+            <div style={{ whiteSpace: 'pre-line', color: '#e2e8f0', fontFamily: 'var(--font-body)' }}>
               {question.description}
             </div>
 
             {/* Examples */}
             {question.examples && question.examples.length > 0 && (
-              <div className="space-y-4">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                  Examples
-                </h3>
-                {question.examples.map((ex, index) => (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                {question.examples.map((ex, idx) => (
                   <div
-                    key={index}
-                    className="rounded-lg bg-slate-950/70 border border-slate-800/80 p-3.5 space-y-2 text-xs"
+                    key={idx}
+                    style={{
+                      background: '#0a0d12',
+                      border: '1px solid #242d3d',
+                      borderRadius: 6,
+                      padding: '10px 14px',
+                    }}
                   >
-                    <div className="font-semibold text-slate-300">
-                      Example {index + 1}:
+                    <div
+                      style={{
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: 12,
+                        fontWeight: 'bold',
+                        color: '#fbbf24',
+                        marginBottom: 6,
+                      }}
+                    >
+                      Example {idx + 1}:
                     </div>
-                    <div className="font-mono text-slate-300 space-y-1">
-                      <div>
-                        <span className="text-slate-500">Input: </span>
-                        <span className="text-cyan-300">{ex.input}</span>
-                      </div>
-                      <div>
-                        <span className="text-slate-500">Output: </span>
-                        <span className="text-emerald-300">{ex.output}</span>
-                      </div>
-                      {ex.explanation && (
-                        <div>
-                          <span className="text-slate-500">Explanation: </span>
-                          <span className="text-slate-400 font-sans">{ex.explanation}</span>
-                        </div>
-                      )}
+                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: '#94a3b8' }}>
+                      <span style={{ color: '#f8fafc', fontWeight: 'bold' }}>Input: </span>
+                      {ex.input}
                     </div>
+                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: '#94a3b8', marginTop: 2 }}>
+                      <span style={{ color: '#f8fafc', fontWeight: 'bold' }}>Output: </span>
+                      {ex.output}
+                    </div>
+                    {ex.explanation && (
+                      <div
+                        style={{
+                          fontFamily: 'var(--font-body)',
+                          fontSize: 11,
+                          color: '#64748b',
+                          marginTop: 4,
+                          fontStyle: 'italic',
+                        }}
+                      >
+                        Explanation: {ex.explanation}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
@@ -136,77 +194,108 @@ function ProblemPanel({ question, submissions = [], onReloadCode }) {
 
             {/* Constraints */}
             {question.constraints && question.constraints.length > 0 && (
-              <div className="space-y-2.5">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                  Constraints
-                </h3>
-                <ul className="list-disc list-inside space-y-1 text-xs text-slate-400 font-mono">
-                  {question.constraints.map((c, i) => (
-                    <li key={i} className="leading-relaxed">
-                      <span className="text-slate-300">{c}</span>
-                    </li>
+              <div style={{ marginTop: 4 }}>
+                <div
+                  style={{
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: 12,
+                    fontWeight: 'bold',
+                    color: '#fbbf24',
+                    marginBottom: 8,
+                  }}
+                >
+                  Constraints:
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {question.constraints.map((c, idx) => (
+                    <div
+                      key={idx}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'baseline',
+                        gap: 8,
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: 12,
+                        color: '#94a3b8',
+                      }}
+                    >
+                      <span style={{ color: '#f59e0b', fontSize: 10 }}>■</span>
+                      <span>{c}</span>
+                    </div>
                   ))}
-                </ul>
+                </div>
               </div>
             )}
-          </>
-        )}
-
-        {activeTab === 'submissions' && (
-          <div className="space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
-              <span>Your Submissions ({submissions.length})</span>
-            </h3>
+          </div>
+        ) : (
+          /* Submissions History Tab */
+          <div>
+            <div
+              style={{
+                fontFamily: 'var(--font-pixel)',
+                fontSize: 9,
+                color: '#fbbf24',
+                marginBottom: 12,
+              }}
+            >
+              PAST SUBMISSIONS
+            </div>
 
             {submissions.length === 0 ? (
-              <div className="p-8 text-center text-slate-500 text-xs">
-                No submissions yet for this problem. Write your code and click Submit Solution to record an attempt.
+              <div style={{ textAlign: 'center', padding: '30px 10px', color: '#64748b', fontStyle: 'italic' }}>
+                No submissions recorded yet for this problem.
               </div>
             ) : (
-              <div className="space-y-2">
-                {submissions.map((sub) => (
-                  <div
-                    key={sub.id}
-                    className="p-3 rounded-lg bg-slate-950/60 border border-slate-800 hover:border-slate-700 transition-colors flex items-center justify-between"
-                  >
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        {statusIcons[sub.status] || <AlertTriangle className="w-4 h-4 text-slate-400" />}
-                        <span
-                          className={`text-xs px-2 py-0.5 rounded border font-semibold uppercase font-mono ${
-                            statusBadges[sub.status] || 'text-slate-400'
-                          }`}
-                        >
-                          {sub.status.replace(/_/g, ' ')}
-                        </span>
-                      </div>
-                      <div className="text-[11px] text-slate-400 flex items-center gap-3">
-                        <span className="uppercase font-mono">{sub.language}</span>
-                        {sub.runtime !== undefined && (
-                          <span>{sub.runtime} ms</span>
-                        )}
-                        <span>
-                          {new Date(sub.createdAt).toLocaleTimeString([], {
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
-                        </span>
-                      </div>
-                    </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {submissions.map((sub, i) => {
+                  const verdict = sub.verdict || sub.status || 'EVALUATED';
+                  const isAcc = verdict === 'ACCEPTED';
 
-                    {onReloadCode && sub.code && (
-                      <button
-                        type="button"
-                        onClick={() => onReloadCode(sub.code, sub.language)}
-                        className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 hover:text-white flex items-center gap-1 transition-colors"
-                        title="Load this code into editor"
-                      >
-                        <Code2 className="w-3.5 h-3.5 text-cyan-400" />
-                        <span>Load</span>
-                      </button>
-                    )}
-                  </div>
-                ))}
+                  return (
+                    <div
+                      key={sub.id || i}
+                      style={{
+                        background: '#090c10',
+                        border: isAcc ? '1px solid #16a34a' : '1px solid #334155',
+                        borderRadius: 5,
+                        padding: '10px 12px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        {statusIcons[verdict] || <Code2 className="w-4 h-4 text-slate-400" />}
+                        <div>
+                          <div
+                            style={{
+                              fontFamily: 'var(--font-mono)',
+                              fontSize: 12,
+                              fontWeight: 'bold',
+                              color: isAcc ? '#4ade80' : '#f87171',
+                            }}
+                          >
+                            {verdict.replace(/_/g, ' ')}
+                          </div>
+                          <div style={{ fontSize: 10, color: '#64748b', fontFamily: 'var(--font-mono)' }}>
+                            {sub.language} • {sub.runtimeMs || sub.runtime || 0} ms • {sub.createdAt ? new Date(sub.createdAt).toLocaleTimeString() : 'Recent'}
+                          </div>
+                        </div>
+                      </div>
+
+                      {sub.sourceCode && (
+                        <button
+                          type="button"
+                          onClick={() => onReloadCode && onReloadCode(sub.sourceCode, sub.language)}
+                          className="btn-arcade btn-arcade-brown"
+                          style={{ fontSize: 8, padding: '4px 8px' }}
+                        >
+                          Load Code
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>

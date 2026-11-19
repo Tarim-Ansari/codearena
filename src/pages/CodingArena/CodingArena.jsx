@@ -1,50 +1,44 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-
-import ArenaHeader from '../../components/coding/ArenaHeader';
+import { useParams, Link } from 'react-router-dom';
+import ArcadeLayout from '../../layouts/ArcadeLayout';
 import ProblemPanel from '../../components/coding/ProblemPanel';
 import EditorPanel from '../../components/coding/EditorPanel';
-import ResultPanel from '../../components/coding/ResultPanel';
-
+import { ConsoleOutput, TestCasesResultPanel } from '../../components/coding/ResultPanel';
+import { useStudent } from '../../context/StudentContext';
 import {
   getQuestions,
   getQuestion,
-  getStudent,
-  getStudentStats,
   runCode,
   submitCode,
   getSubmissionsHistory,
 } from '../../services/coding/codingService.js';
+import { ArrowLeft } from 'lucide-react';
+import '../../styles/arcade.css';
 
-function CodingArena() {
+export default function CodingArena() {
   const { questionId: routeQuestionId } = useParams();
-  const navigate = useNavigate();
-
-  // Student Identity Context (as defined in contracts)
-  const currentStudentId = 'STU-2026-042';
-  const [student, setStudent] = useState(null);
+  const { student, awardXp } = useStudent();
 
   // Loading & Error States
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
   const [retryCount, setRetryCount] = useState(0);
 
-  // Questions catalog
-  const [questions, setQuestions] = useState([]);
+  // Current Question
   const [currentQuestion, setCurrentQuestion] = useState(null);
 
-  // Editor & Language State (kept separate from problem metadata)
-  const [language, setLanguage] = useState('javascript');
-  const [codeCache, setCodeCache] = useState({}); // { [questionId_lang]: string }
+  // Editor & Language State
+  const [language, setLanguage] = useState('python');
+  const [codeCache, setCodeCache] = useState({});
 
   // Custom Stdin state
   const [showCustomInput, setShowCustomInput] = useState(false);
-  const [customInput, setCustomInput] = useState('');
+  const [customInput] = useState('');
 
   // Execution & Submission State
   const [isRunning, setIsRunning] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [lastAction, setLastAction] = useState(null); // 'run' | 'submit' | null
+  const [lastAction, setLastAction] = useState(null);
   const [runResult, setRunResult] = useState(null);
   const [submissionResult, setSubmissionResult] = useState(null);
 
@@ -59,27 +53,17 @@ function CodingArena() {
     setTimeout(() => setNotification(null), 4000);
   }, []);
 
-  // 1. Initial Load: Fetch questions and student from API
+  // 1. Initial Load: Fetch questions from API
   useEffect(() => {
     let isMounted = true;
     async function loadCatalog() {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const [allQuestions, studentData] = await Promise.all([
-          getQuestions(),
-          getStudentStats(currentStudentId).catch(() => getStudent(currentStudentId)).catch(() => null),
-        ]);
-
+        const allQuestions = await getQuestions();
         if (!isMounted) return;
-        setQuestions(allQuestions);
-        if (studentData) setStudent(studentData);
 
-        const targetId = routeQuestionId || allQuestions[0]?.id;
-        if (!targetId) {
-          throw new Error('No questions found in catalog.');
-        }
-
+        const targetId = routeQuestionId || allQuestions[0]?.id || 'two-sum';
         const question = await getQuestion(targetId);
         if (!isMounted) return;
         setCurrentQuestion(question);
@@ -95,19 +79,19 @@ function CodingArena() {
     return () => {
       isMounted = false;
     };
-  }, [routeQuestionId, currentStudentId, retryCount]);
+  }, [routeQuestionId, retryCount]);
 
   // 2. Load submission history whenever question changes
   useEffect(() => {
     if (!currentQuestion?.id) return;
     async function loadHistory() {
-      const history = await getSubmissionsHistory(currentQuestion.id, currentStudentId);
+      const history = await getSubmissionsHistory(currentQuestion.id, student.id);
       setSubmissions(history);
     }
     loadHistory();
-  }, [currentQuestion?.id, currentStudentId]);
+  }, [currentQuestion?.id, student.id]);
 
-  // Get current active code from cache or fallback to starter code
+  // Active code management
   const currentCodeKey = useMemo(() => {
     return `${currentQuestion?.id || 'default'}_${language}`;
   }, [currentQuestion?.id, language]);
@@ -135,14 +119,6 @@ function CodingArena() {
     showToast('Code reset to default starter template.', 'info');
   };
 
-  const handleSelectQuestion = (q) => {
-    setCurrentQuestion(q);
-    setRunResult(null);
-    setSubmissionResult(null);
-    setLastAction(null);
-    navigate(`/coding/${q.id}`);
-  };
-
   const handleReloadCode = (loadedCode, loadedLang) => {
     if (loadedLang && loadedLang !== language) {
       setLanguage(loadedLang);
@@ -155,7 +131,7 @@ function CodingArena() {
     showToast('Loaded past submission code into editor.', 'info');
   };
 
-  // 3. Execution: Run Code against sample testcases or custom stdin
+  // Execution: Run Code
   const handleRun = useCallback(async () => {
     if (!currentQuestion) return;
     if (!activeCode || activeCode.trim().length === 0) {
@@ -177,12 +153,8 @@ function CodingArena() {
       setRunResult(result);
       if (result.status === 'SUCCESS' || result.verdict === 'SUCCESS') {
         showToast('Sample test cases passed!', 'success');
-      } else if (result.status === 'COMPILATION_ERROR') {
-        showToast('Compilation/Syntax error detected.', 'error');
-      } else if (result.status === 'RUNTIME_ERROR') {
-        showToast('Runtime error encountered.', 'error');
-      } else if (result.status === 'TIME_LIMIT') {
-        showToast('Time limit exceeded.', 'error');
+      } else {
+        showToast(`Result: ${result.status || result.verdict}`, 'warning');
       }
     } catch (err) {
       showToast(err.message || 'Execution failed', 'error');
@@ -191,7 +163,7 @@ function CodingArena() {
     }
   }, [currentQuestion, activeCode, language, showCustomInput, customInput, showToast]);
 
-  // 4. Submission: Submit solution against all testcases
+  // Submission: Submit Code
   const handleSubmit = useCallback(async () => {
     if (!currentQuestion) return;
     if (!activeCode || activeCode.trim().length === 0) {
@@ -204,7 +176,7 @@ function CodingArena() {
 
     try {
       const submission = await submitCode({
-        studentId: currentStudentId,
+        studentId: student.id,
         questionId: currentQuestion.id,
         language,
         code: activeCode,
@@ -213,15 +185,13 @@ function CodingArena() {
       setSubmissionResult(submission);
 
       // Refresh history
-      const updatedHistory = await getSubmissionsHistory(currentQuestion.id, currentStudentId);
+      const updatedHistory = await getSubmissionsHistory(currentQuestion.id, student.id);
       setSubmissions(updatedHistory);
 
       if (submission.status === 'ACCEPTED' || submission.verdict === 'ACCEPTED') {
-        const xpEarned = submission.xpAwarded ?? 100;
+        const xpEarned = currentQuestion.xp || 50;
+        awardXp(xpEarned, currentQuestion.id);
         showToast(`🎉 Solution Accepted! +${xpEarned} XP Earned.`, 'success');
-        getStudentStats(currentStudentId).then((updated) => {
-          if (updated) setStudent(updated);
-        });
       } else {
         showToast(`Verdict: ${(submission.status || submission.verdict || 'Evaluation Complete').replace(/_/g, ' ')}`, 'warning');
       }
@@ -230,119 +200,118 @@ function CodingArena() {
     } finally {
       setIsSubmitting(false);
     }
-  }, [currentQuestion, activeCode, currentStudentId, language, showToast]);
+  }, [currentQuestion, activeCode, student.id, language, awardXp, showToast]);
 
-  // 5. Global Keyboard Shortcuts: Ctrl+Enter (Run), Ctrl+Shift+Enter (Submit)
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-        e.preventDefault();
-        if (e.shiftKey) {
-          handleSubmit();
-        } else {
-          handleRun();
-        }
-      }
-    };
+  // Breadcrumb in top bar: [ ← Arena / Arrays ]
+  const breadcrumbNav = (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+      <Link
+        to="/arena"
+        className="btn-arcade btn-arcade-brown"
+        style={{ fontSize: 9, padding: '7px 14px' }}
+      >
+        <ArrowLeft className="w-3.5 h-3.5" />
+        <span>Arena / {currentQuestion?.topic || 'Arrays'}</span>
+      </Link>
+    </div>
+  );
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleRun, handleSubmit]);
-
-  // Loading Screen
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center h-screen w-screen bg-slate-950 text-slate-100">
-        <div className="flex flex-col items-center gap-4 p-8 rounded-2xl bg-slate-900 border border-slate-800 text-center shadow-2xl">
-          <div className="w-10 h-10 border-4 border-cyan-500/20 border-t-cyan-400 rounded-full animate-spin" />
-          <div className="space-y-1">
-            <h2 className="text-sm font-bold tracking-wider text-slate-200 uppercase">Loading Coding Arena</h2>
-            <p className="text-xs text-slate-400">Fetching problem catalog from CodeArena API...</p>
+      <ArcadeLayout customBreadcrumb={breadcrumbNav}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '80vh' }}>
+          <div className="rpg-panel-gold" style={{ padding: '24px 36px', textAlign: 'center' }}>
+            <div style={{ fontSize: 24, marginBottom: 12 }}>⏳</div>
+            <div style={{ fontFamily: 'var(--font-pixel)', fontSize: 11, color: '#fbbf24' }}>
+              LOADING CODING ARENA...
+            </div>
           </div>
         </div>
-      </div>
+      </ArcadeLayout>
     );
   }
 
-  // Recoverable Error Screen
   if (loadError) {
     return (
-      <div className="flex flex-col items-center justify-center h-screen w-screen bg-slate-950 text-slate-100 p-6">
-        <div className="max-w-md w-full p-6 rounded-2xl bg-slate-900 border border-rose-500/40 text-center space-y-4 shadow-2xl">
-          <div className="w-12 h-12 rounded-full bg-rose-500/10 text-rose-400 mx-auto flex items-center justify-center font-bold text-xl border border-rose-500/30">
-            !
-          </div>
-          <div className="space-y-1">
-            <h2 className="text-lg font-bold text-rose-300">Backend Connection Error</h2>
-            <p className="text-xs text-slate-400">Could not retrieve questions from the Express server.</p>
-          </div>
-          <div className="p-3 rounded-lg bg-slate-950 border border-slate-800 text-left font-mono text-xs text-rose-300 overflow-auto max-h-32">
-            {loadError}
-          </div>
-          <div className="flex items-center justify-center gap-3 pt-2">
+      <ArcadeLayout customBreadcrumb={breadcrumbNav}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '80vh', padding: 20 }}>
+          <div className="rpg-panel-gold" style={{ padding: 24, maxWidth: 440, textAlign: 'center' }}>
+            <h3 style={{ fontFamily: 'var(--font-pixel)', fontSize: 12, color: '#f87171', marginBottom: 10 }}>
+              Connection Error
+            </h3>
+            <p style={{ fontSize: 12, color: '#94a3b8', marginBottom: 16 }}>{loadError}</p>
             <button
               type="button"
               onClick={() => setRetryCount((c) => c + 1)}
-              className="px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition-colors"
+              className="btn-arcade btn-arcade-green"
+              style={{ fontSize: 10 }}
             >
               Retry Connection
             </button>
-            <button
-              type="button"
-              onClick={() => navigate('/')}
-              className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition-colors"
-            >
-              Return Home
-            </button>
           </div>
         </div>
-      </div>
+      </ArcadeLayout>
     );
   }
 
   return (
-    <div className="flex flex-col h-screen w-screen overflow-hidden bg-slate-950 text-slate-100 font-sans">
-      {/* Top Header Bar */}
-      <ArenaHeader
-        question={currentQuestion}
-        questions={questions}
-        onSelectQuestion={handleSelectQuestion}
-        studentId={currentStudentId}
-        student={student}
-      />
-
-      {/* Floating Toast Notification */}
+    <ArcadeLayout customBreadcrumb={breadcrumbNav}>
+      {/* Toast Banner */}
       {notification && (
         <div
-          className={`fixed top-14 right-6 z-50 px-4 py-2.5 rounded-lg shadow-xl text-xs font-semibold flex items-center gap-2 border transition-all ${
-            notification.type === 'success'
-              ? 'bg-emerald-950 border-emerald-500/50 text-emerald-300'
-              : notification.type === 'error'
-              ? 'bg-rose-950 border-rose-500/50 text-rose-300'
-              : notification.type === 'warning'
-              ? 'bg-amber-950 border-amber-500/50 text-amber-300'
-              : 'bg-slate-900 border-slate-700 text-slate-200'
-          }`}
+          style={{
+            position: 'fixed',
+            top: 75,
+            right: 24,
+            zIndex: 100,
+            padding: '10px 18px',
+            borderRadius: 6,
+            background: notification.type === 'success' ? '#064e3b' : '#450a0a',
+            border: notification.type === 'success' ? '2px solid #22c55e' : '2px solid #ef4444',
+            color: notification.type === 'success' ? '#86efac' : '#fca5a5',
+            fontFamily: 'var(--font-mono)',
+            fontSize: 12,
+            fontWeight: 'bold',
+            boxShadow: '0 8px 24px rgba(0,0,0,0.8)',
+          }}
         >
-          <span>{notification.message}</span>
+          {notification.message}
         </div>
       )}
 
-      {/* Main Split Layout: Left Problem Panel, Right Editor & Console */}
-      <main className="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
-        {/* Left Column: Problem Information (5 cols) */}
-        <section className="lg:col-span-5 h-full overflow-hidden border-b lg:border-b-0">
+      {/* Main 3-Column Arena Grid Layout */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: '320px 1fr 280px',
+          height: 'calc(100vh - 75px)',
+          padding: '12px 16px',
+          gap: 14,
+          overflow: 'hidden',
+          boxSizing: 'border-box',
+        }}
+      >
+        {/* Column 1: Problem Statement Panel (Left) */}
+        <div style={{ height: '100%', overflow: 'hidden' }}>
           <ProblemPanel
             question={currentQuestion}
             submissions={submissions}
             onReloadCode={handleReloadCode}
           />
-        </section>
+        </div>
 
-        {/* Right Column: Code Editor + Console / Results (7 cols) */}
-        <section className="lg:col-span-7 h-full flex flex-col overflow-hidden">
-          {/* Top Half: Editor */}
-          <div className="flex-1 min-h-[320px] overflow-hidden">
+        {/* Column 2: Code Editor & Output Console (Center) */}
+        <div
+          style={{
+            height: '100%',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 12,
+            overflow: 'hidden',
+          }}
+        >
+          {/* Top: Editor */}
+          <div style={{ flex: 1, minHeight: 0 }}>
             <EditorPanel
               code={activeCode}
               language={language}
@@ -358,24 +327,28 @@ function CodingArena() {
             />
           </div>
 
-          {/* Bottom Half: Console / Testcases / Results */}
-          <div className="h-64 sm:h-72 overflow-hidden">
-            <ResultPanel
+          {/* Bottom: Console Output */}
+          <div style={{ height: 160 }}>
+            <ConsoleOutput
               runResult={runResult}
               submissionResult={submissionResult}
-              lastAction={lastAction}
               isRunning={isRunning}
               isSubmitting={isSubmitting}
-              sampleTestCases={currentQuestion?.sampleTestCases || []}
-              customInput={customInput}
-              onCustomInputChange={setCustomInput}
-              showCustomInput={showCustomInput}
+              lastAction={lastAction}
             />
           </div>
-        </section>
-      </main>
-    </div>
+        </div>
+
+        {/* Column 3: Test Cases & Result Panel (Right) */}
+        <div style={{ height: '100%', overflow: 'hidden' }}>
+          <TestCasesResultPanel
+            runResult={runResult}
+            submissionResult={submissionResult}
+            lastAction={lastAction}
+            sampleTestCases={currentQuestion?.sampleTestCases || []}
+          />
+        </div>
+      </div>
+    </ArcadeLayout>
   );
 }
-
-export default CodingArena;

@@ -9,54 +9,108 @@ import {
   ZoomIn,
   ZoomOut,
   Keyboard,
+  Play,
+  Send,
 } from 'lucide-react'
 
 const SUPPORTED_LANGUAGES = [
-  { id: 'javascript', label: 'JavaScript (Node.js)' },
   { id: 'python', label: 'Python 3' },
+  { id: 'javascript', label: 'JavaScript (Node.js)' },
   { id: 'cpp', label: 'C++ (GCC)' },
   { id: 'java', label: 'Java (OpenJDK)' },
 ];
 
 function EditorPanel({
   code,
-  language = 'javascript',
+  language = 'python',
   onLanguageChange,
   onCodeChange,
   onReset,
   onRun,
   onSubmit,
-  isRunning,
-  isSubmitting,
-  showCustomInput,
+  isRunning = false,
+  isSubmitting = false,
+  showCustomInput = false,
   onToggleCustomInput,
 }) {
-  const [fontSize, setFontSize] = useState(14);
   const [copied, setCopied] = useState(false);
-  const [showShortcuts, setShowShortcuts] = useState(false);
+  const [fontSize, setFontSize] = useState(13);
 
-  const handleCopy = () => {
+  const handleCopyCode = async () => {
     if (!code) return;
-    navigator.clipboard.writeText(code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Ignore clipboard write failures
+    }
+  };
+
+  const handleZoomIn = () => {
+    setFontSize((prev) => Math.min(prev + 1, 20));
+  };
+
+  const handleZoomOut = () => {
+    setFontSize((prev) => Math.max(prev - 1, 10));
   };
 
   const isBusy = isRunning || isSubmitting;
   const isCodeEmpty = !code || code.trim().length === 0;
 
   return (
-    <div className="flex flex-col h-full bg-slate-950 border-r border-slate-800 text-slate-200">
-      {/* Editor Top Bar: Language selector & Editor Utility Tools */}
-      <div className="flex items-center justify-between px-3 py-2 bg-slate-900 border-b border-slate-800">
-        <div className="flex items-center gap-2">
-          <Code className="w-4 h-4 text-cyan-400" />
+    <div
+      className="rpg-panel-stone"
+      style={{
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        overflow: 'hidden',
+        background: '#0d1117',
+      }}
+    >
+      {/* Top Toolbar: </> Code Tab + Language Selector + Editor Controls */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: '8px 12px',
+          background: '#131720',
+          borderBottom: '2px solid #2d3748',
+          userSelect: 'none',
+        }}
+      >
+        {/* Left: Code Tab */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 5,
+              padding: '4px 10px',
+              background: '#090c10',
+              border: '1px solid #3b82f6',
+              borderRadius: 4,
+              color: '#93c5fd',
+              fontFamily: 'var(--font-pixel)',
+              fontSize: 9,
+            }}
+          >
+            <Code className="w-3.5 h-3.5 text-cyan-400" />
+            <span>Code</span>
+          </div>
+        </div>
+
+        {/* Right: Language Selector & Zoom */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          {/* Language Selector Dropdown */}
           <select
             value={language}
             onChange={(e) => onLanguageChange(e.target.value)}
             disabled={isBusy}
-            className="bg-slate-800 border border-slate-700 rounded-md px-2.5 py-1 text-xs font-medium text-slate-200 focus:outline-none focus:border-cyan-500 cursor-pointer disabled:opacity-50"
-            title="Select Programming Language"
+            className="rpg-select"
+            style={{ fontSize: 9, padding: '5px 10px' }}
           >
             {SUPPORTED_LANGUAGES.map((lang) => (
               <option key={lang.id} value={lang.id}>
@@ -64,172 +118,169 @@ function EditorPanel({
               </option>
             ))}
           </select>
-        </div>
 
-        {/* Action icons */}
-        <div className="flex items-center gap-1.5 text-xs text-slate-400">
+          {/* Shortcuts Info */}
+          <span
+            style={{
+              padding: 5,
+              color: '#64748b',
+              display: 'inline-flex',
+              alignItems: 'center',
+            }}
+            title="Keyboard Shortcuts: Ctrl+Enter (Run), Ctrl+Shift+Enter (Submit)"
+          >
+            <Keyboard className="w-3.5 h-3.5" />
+          </span>
+
+          {/* Copy Button */}
           <button
             type="button"
-            onClick={() => setFontSize((s) => Math.max(11, s - 1))}
-            className="p-1.5 rounded hover:bg-slate-800 hover:text-white transition-colors"
+            onClick={handleCopyCode}
+            style={{
+              padding: 5,
+              background: 'transparent',
+              border: 'none',
+              color: copied ? '#4ade80' : '#94a3b8',
+              cursor: 'pointer',
+            }}
+            title="Copy Code"
+          >
+            {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+          </button>
+
+          {/* Zoom Out */}
+          <button
+            type="button"
+            onClick={handleZoomOut}
+            disabled={fontSize <= 10}
+            style={{
+              padding: 5,
+              background: 'transparent',
+              border: 'none',
+              color: '#94a3b8',
+              cursor: 'pointer',
+            }}
             title="Decrease Font Size"
           >
             <ZoomOut className="w-3.5 h-3.5" />
           </button>
-          <span className="font-mono text-[11px] min-w-[24px] text-center text-slate-400">
-            {fontSize}px
-          </span>
+
+          {/* Zoom In */}
           <button
             type="button"
-            onClick={() => setFontSize((s) => Math.min(22, s + 1))}
-            className="p-1.5 rounded hover:bg-slate-800 hover:text-white transition-colors"
+            onClick={handleZoomIn}
+            disabled={fontSize >= 20}
+            style={{
+              padding: 5,
+              background: 'transparent',
+              border: 'none',
+              color: '#94a3b8',
+              cursor: 'pointer',
+            }}
             title="Increase Font Size"
           >
             <ZoomIn className="w-3.5 h-3.5" />
           </button>
-
-          <div className="h-4 w-[1px] bg-slate-800 mx-1" />
-
-          <button
-            type="button"
-            onClick={handleCopy}
-            className="p-1.5 rounded hover:bg-slate-800 hover:text-white transition-colors flex items-center gap-1"
-            title="Copy Code"
-          >
-            {copied ? (
-              <Check className="w-3.5 h-3.5 text-emerald-400" />
-            ) : (
-              <Copy className="w-3.5 h-3.5" />
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={onReset}
-            disabled={isBusy}
-            className="p-1.5 rounded hover:bg-slate-800 hover:text-amber-400 transition-colors flex items-center gap-1 disabled:opacity-50"
-            title="Reset code to starter template"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowShortcuts(!showShortcuts)}
-            className={`p-1.5 rounded transition-colors ${
-              showShortcuts ? 'bg-slate-800 text-cyan-400' : 'hover:bg-slate-800 hover:text-white'
-            }`}
-            title="Keyboard Shortcuts"
-          >
-            <Keyboard className="w-3.5 h-3.5" />
-          </button>
         </div>
       </div>
 
-      {/* Keyboard Shortcuts Helper Drawer */}
-      {showShortcuts && (
-        <div className="bg-slate-900/90 border-b border-slate-800 px-4 py-2 text-xs text-slate-300 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-[10px] font-mono">
-                Ctrl+Enter
-              </kbd>{' '}
-              Run Code
-            </span>
-            <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-[10px] font-mono">
-                Ctrl+Shift+Enter
-              </kbd>{' '}
-              Submit Solution
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setShowShortcuts(false)}
-            className="text-slate-400 hover:text-white text-xs"
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
-
-      {/* Monaco Editor Canvas */}
-      <div className="flex-1 relative min-h-[300px]">
+      {/* Center: Monaco Editor Container */}
+      <div style={{ flex: 1, minHeight: 0, position: 'relative' }}>
         <Editor
           height="100%"
-          language={language}
+          language={language === 'python' ? 'python' : language === 'cpp' ? 'cpp' : language === 'java' ? 'java' : 'javascript'}
           value={code}
-          onChange={(val) => onCodeChange(val ?? '')}
+          onChange={onCodeChange}
           theme="vs-dark"
           options={{
-            minimap: { enabled: false },
             fontSize,
+            fontFamily: 'Consolas, "Fira Code", monospace',
+            minimap: { enabled: false },
             lineNumbers: 'on',
             scrollBeyondLastLine: false,
             automaticLayout: true,
-            tabSize: 2,
-            fontFamily: "'Fira Code', 'Cascadia Code', 'JetBrains Mono', Consolas, monospace",
+            tabSize: 4,
             bracketPairColorization: { enabled: true },
-            autoClosingBrackets: 'always',
-            autoClosingQuotes: 'always',
-            formatOnPaste: true,
-            suggestOnTriggerCharacters: true,
-            padding: { top: 12, bottom: 12 },
+            wordWrap: 'on',
+            readOnly: isBusy,
+            renderLineHighlight: 'all',
           }}
         />
       </div>
 
-      {/* Editor Bottom Execution Controls */}
-      <div className="flex items-center justify-between px-4 py-2.5 bg-slate-900 border-t border-slate-800">
-        <div>
-          <button
-            type="button"
-            onClick={onToggleCustomInput}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
-              showCustomInput
-                ? 'bg-cyan-950/40 text-cyan-300 border-cyan-700/50'
-                : 'bg-slate-800/80 text-slate-300 border-slate-700/60 hover:bg-slate-800 hover:text-white'
-            }`}
-            title="Toggle Custom Input / Stdin"
-          >
-            <Terminal className="w-3.5 h-3.5" />
-            <span>Custom Stdin</span>
-          </button>
-        </div>
-
-        {/* Execution Actions: RUN, SUBMIT, RESET (Arcade chunky buttons) */}
-        <div className="flex items-center gap-3">
-          {/* Run Code Button */}
-          <button
-            type="button"
-            onClick={onRun}
-            disabled={isBusy || isCodeEmpty}
-            className="btn-arcade btn-arcade-green text-xs"
-            title="Run Code on Sample Test Cases"
-          >
-            {isRunning ? 'RUNNING...' : 'RUN'}
-          </button>
-
-          {/* Submit Solution Button */}
-          <button
-            type="button"
-            onClick={onSubmit}
-            disabled={isBusy || isCodeEmpty}
-            className="btn-arcade btn-arcade-blue text-xs"
-            title="Submit Solution for Judging"
-          >
-            {isSubmitting ? 'SUBMITTING...' : 'SUBMIT'}
-          </button>
-
-          {/* Reset Code Button */}
+      {/* Bottom Execution Action Bar (Reset, Run, Submit) */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: '10px 14px',
+          background: '#131720',
+          borderTop: '2px solid #2d3748',
+        }}
+      >
+        {/* Left: Reset & Stdin */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <button
             type="button"
             onClick={onReset}
             disabled={isBusy}
-            className="btn-arcade btn-arcade-brown text-xs"
-            title="Reset to Starter Template"
+            className="btn-arcade btn-arcade-brown"
+            style={{ fontSize: 9, padding: '7px 12px' }}
+            title="Reset code to original starter template"
           >
-            RESET
+            <RotateCcw className="w-3 h-3" />
+            <span>Reset</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleCustomInput}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 4,
+              fontFamily: 'var(--font-mono)',
+              fontSize: 10,
+              background: showCustomInput ? '#1e293b' : 'transparent',
+              border: '1px solid #334155',
+              borderRadius: 4,
+              color: showCustomInput ? '#38bdf8' : '#94a3b8',
+              padding: '6px 10px',
+              cursor: 'pointer',
+            }}
+          >
+            <Terminal className="w-3 h-3" />
+            <span>Stdin</span>
+          </button>
+        </div>
+
+        {/* Right: RUN & SUBMIT Buttons */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          {/* Run Code Button (Green Chunky Arcade) */}
+          <button
+            type="button"
+            onClick={onRun}
+            disabled={isBusy || isCodeEmpty}
+            className="btn-arcade btn-arcade-green"
+            style={{ fontSize: 10, padding: '8px 18px' }}
+            title="Run on sample test cases"
+          >
+            <Play className={`w-3.5 h-3.5 fill-white ${isRunning ? 'animate-spin' : ''}`} />
+            <span>{isRunning ? 'RUNNING...' : 'Run'}</span>
+          </button>
+
+          {/* Submit Solution Button (Gold Chunky Arcade) */}
+          <button
+            type="button"
+            onClick={onSubmit}
+            disabled={isBusy || isCodeEmpty}
+            className="btn-arcade btn-arcade-gold"
+            style={{ fontSize: 10, padding: '8px 18px' }}
+            title="Submit solution for judging"
+          >
+            <Send className={`w-3.5 h-3.5 ${isSubmitting ? 'animate-spin' : ''}`} />
+            <span>{isSubmitting ? 'SUBMITTING...' : 'Submit'}</span>
           </button>
         </div>
       </div>

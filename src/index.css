@@ -1,4 +1,4 @@
-@import "tailwindcss";
+/* CodeArena Global Base Stylesheet (Plain CSS) */
 
 :root {
   font-family:
@@ -10,7 +10,7 @@
     sans-serif;
 
   color: #ffffff;
-  background: #020617;
+  background: #0d1015;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -24,6 +24,8 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  background-color: #0d1015;
+  overflow-x: hidden;
 }
 
 button,
@@ -33,7 +35,7 @@ select {
   font: inherit;
 }
 
-/* Arcade Custom Scrollbars */
+/* Custom Scrollbars */
 .custom-scrollbar::-webkit-scrollbar {
   width: 6px;
   height: 6px;
