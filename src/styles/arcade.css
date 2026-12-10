@@ -678,3 +678,47 @@
     display: none;
   }
 }
+
+/* Isolated Demo Coding Arena Responsive Grid */
+.demo-arena-grid {
+  display: grid;
+  grid-template-columns: 330px minmax(420px, 1fr) 290px;
+  height: calc(100vh - 122px);
+  min-height: 540px;
+  padding: 12px 16px;
+  gap: 14px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.demo-arena-col {
+  height: 100%;
+  overflow: hidden;
+}
+
+.demo-arena-editor-col {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+}
+
+@media (max-width: 1120px) {
+  .demo-arena-grid {
+    grid-template-columns: 1fr;
+    height: auto;
+    overflow: visible;
+  }
+  .demo-arena-col {
+    height: auto;
+    min-height: 320px;
+    max-height: 560px;
+    overflow: auto;
+  }
+  .demo-arena-editor-col {
+    height: auto;
+    min-height: 540px;
+    overflow: visible;
+  }
+}

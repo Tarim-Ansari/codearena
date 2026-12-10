@@ -10,7 +10,12 @@ import {
   Star,
 } from 'lucide-react';
 
-function ProblemPanel({ question, submissions = [], onReloadCode }) {
+function ProblemPanel({
+  question,
+  submissions = [],
+  onReloadCode,
+  showSampleTestCases = false,
+}) {
   const [activeTab, setActiveTab] = useState('description');
 
   if (!question) {
@@ -142,6 +147,62 @@ function ProblemPanel({ question, submissions = [], onReloadCode }) {
               {question.description}
             </div>
 
+            {/* Optional Input / Output Format (displayed when provided) */}
+            {(question.inputFormat || question.outputFormat) && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                {question.inputFormat && (
+                  <div
+                    style={{
+                      background: '#0a0d12',
+                      border: '1px solid #242d3d',
+                      borderRadius: 6,
+                      padding: '10px 14px',
+                    }}
+                  >
+                    <div
+                      style={{
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: 11,
+                        fontWeight: 'bold',
+                        color: '#38bdf8',
+                        marginBottom: 4,
+                      }}
+                    >
+                      Input Format
+                    </div>
+                    <div style={{ whiteSpace: 'pre-line', fontSize: 12, color: '#cbd5e1', fontFamily: 'var(--font-body)' }}>
+                      {question.inputFormat}
+                    </div>
+                  </div>
+                )}
+                {question.outputFormat && (
+                  <div
+                    style={{
+                      background: '#0a0d12',
+                      border: '1px solid #242d3d',
+                      borderRadius: 6,
+                      padding: '10px 14px',
+                    }}
+                  >
+                    <div
+                      style={{
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: 11,
+                        fontWeight: 'bold',
+                        color: '#4ade80',
+                        marginBottom: 4,
+                      }}
+                    >
+                      Output Format
+                    </div>
+                    <div style={{ whiteSpace: 'pre-line', fontSize: 12, color: '#cbd5e1', fontFamily: 'var(--font-body)' }}>
+                      {question.outputFormat}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* Examples */}
             {question.examples && question.examples.length > 0 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -221,6 +282,50 @@ function ProblemPanel({ question, submissions = [], onReloadCode }) {
                     >
                       <span style={{ color: '#f59e0b', fontSize: 10 }}>■</span>
                       <span>{c}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Optional Sample Test Cases (explicitly enabled in Demo Mode) */}
+            {showSampleTestCases && question.sampleTestCases && question.sampleTestCases.length > 0 && (
+              <div style={{ marginTop: 4 }}>
+                <div
+                  style={{
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: 12,
+                    fontWeight: 'bold',
+                    color: '#fbbf24',
+                    marginBottom: 8,
+                  }}
+                >
+                  Sample Test Cases:
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  {question.sampleTestCases.map((tc, idx) => (
+                    <div
+                      key={tc.id || idx}
+                      style={{
+                        background: '#090c10',
+                        border: '1px solid #1e293b',
+                        borderRadius: 6,
+                        padding: '8px 12px',
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: 11,
+                      }}
+                    >
+                      <div style={{ color: '#94a3b8', fontWeight: 'bold', marginBottom: 3 }}>
+                        Sample #{idx + 1}
+                      </div>
+                      <div style={{ color: '#e2e8f0' }}>
+                        <span style={{ color: '#64748b' }}>Input: </span>
+                        {tc.input}
+                      </div>
+                      <div style={{ color: '#4ade80', marginTop: 2 }}>
+                        <span style={{ color: '#64748b' }}>Expected: </span>
+                        {tc.expectedOutput}
+                      </div>
                     </div>
                   ))}
                 </div>

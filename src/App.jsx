@@ -1,6 +1,7 @@
 import { Component } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { StudentProvider } from './context/StudentContext';
+import { DemoProvider } from './context/DemoContext';
 import LearningMap from './pages/Home/LearningMap';
 import ProblemCatalogue from './pages/Arena/ProblemCatalogue';
 import CodingArena from './pages/CodingArena/CodingArena';
@@ -8,6 +9,10 @@ import Leaderboard from './pages/Leaderboard/Leaderboard';
 import StudentProfile from './pages/Profile/StudentProfile';
 import Rewards from './pages/Rewards/Rewards';
 import AdminDashboard from './pages/Admin/AdminDashboard';
+import DemoHub from './pages/Demo/DemoHub';
+import DemoCodingArena from './pages/Demo/DemoCodingArena';
+import DemoLeaderboard from './pages/Demo/DemoLeaderboard';
+import DemoProfile from './pages/Demo/DemoProfile';
 
 class ErrorBoundary extends Component {
   constructor(props) {
@@ -50,6 +55,14 @@ class ErrorBoundary extends Component {
   }
 }
 
+function IsolatedDemoShell() {
+  return (
+    <DemoProvider>
+      <Outlet />
+    </DemoProvider>
+  );
+}
+
 function App() {
   return (
     <ErrorBoundary>
@@ -78,6 +91,16 @@ function App() {
 
             {/* 7. Rewards Page (Screen G) */}
             <Route path="/rewards" element={<Rewards />} />
+
+            {/* 8. Isolated Interactive Demo Mode (Frontend-Only Sandbox) */}
+            <Route path="/demo" element={<IsolatedDemoShell />}>
+              <Route index element={<DemoHub />} />
+              <Route path="arena" element={<Navigate to="/demo" replace />} />
+              <Route path="coding" element={<DemoCodingArena />} />
+              <Route path="coding/:questionId" element={<DemoCodingArena />} />
+              <Route path="leaderboard" element={<DemoLeaderboard />} />
+              <Route path="profile" element={<DemoProfile />} />
+            </Route>
 
             {/* Fallback */}
             <Route path="*" element={<Navigate to="/" replace />} />

@@ -11,6 +11,7 @@ import {
   Trophy,
   User,
   Sparkles,
+  FlaskConical,
 } from 'lucide-react';
 import '../../styles/arcade.css';
 
@@ -253,6 +254,15 @@ export default function LearningMap() {
         >
           <User className="w-3.5 h-3.5 text-emerald-400" />
           <span>PROFILE</span>
+        </Link>
+        <Link
+          to="/demo"
+          className="btn-arcade btn-arcade-blue"
+          style={{ fontSize: 10, padding: '9px 18px' }}
+          title="Open Isolated Interactive Demo Mode"
+        >
+          <FlaskConical className="w-3.5 h-3.5 text-purple-200" />
+          <span>DEMO MODE</span>
         </Link>
       </footer>
     </ArcadeLayout>
